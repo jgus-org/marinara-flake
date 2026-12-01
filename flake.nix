@@ -96,7 +96,10 @@
             runHook postBuild
           '';
           doInstallCheck = true;
-          env.NODE_OPTIONS = "--max-old-space-size=4096";
+          env = {
+            NODE_OPTIONS = "--max-old-space-size=4096";
+            ONNXRUNTIME_NODE_INSTALL = "skip";
+          };
           installCheckPhase = ''
             runHook preInstallCheck
 
