@@ -44,10 +44,23 @@
           hash = sourceHash;
           rev = sourceRev;
         };
+        prePnpmInstall = ''
+          for manifest in .npmrc pnpm-workspace.yaml; do
+            if [[ -f "''${manifest}" ]]; then
+              substituteInPlace "''${manifest}" --replace-quiet "store-dir=.pnpm-store" ""
+              substituteInPlace "''${manifest}" --replace-quiet "storeDir: .pnpm-store" ""
+              if grep -Eq '^(store-dir[[:space:]]*=|storeDir[[:space:]]*:)' "''${manifest}"; then
+                printf 'pnpm declares its own store dir in %s\n' "''${manifest}" >&2
+                exit 1
+              fi
+            fi
+          done
+        '';
         marinaraDeps = flake-lib.lib.mkPnpmDeps {
           inherit
             pkgs
             pnpmMajor
+            prePnpmInstall
             src
             version
             ;
@@ -55,9 +68,6 @@
           hash = pnpmDepsHash;
           nativeBuildInputs = [ pkgs.nodejs_24 ];
           pname = "marinara-engine";
-          prePnpmInstall = ''
-            substituteInPlace .npmrc --replace-fail "store-dir=.pnpm-store" ""
-          '';
           sourceFingerprint = sourceHash;
         };
         marinaraToolchain = marinaraDeps.passthru.pnpmToolchain;
@@ -74,6 +84,7 @@
 
         marinara = pkgs.stdenvNoCC.mkDerivation {
           inherit version;
+          inherit prePnpmInstall;
           buildPhase = ''
             runHook preBuild
 
@@ -151,9 +162,6 @@
               --replace-fail \
                 '["/usr/lib/libvulkan.so", "/usr/lib64/libvulkan.so", "/usr/lib/x86_64-linux-gnu/libvulkan.so.1"]' \
                 '["${pkgs.vulkan-loader}/lib/libvulkan.so.1", "/usr/lib/libvulkan.so", "/usr/lib64/libvulkan.so", "/usr/lib/x86_64-linux-gnu/libvulkan.so.1"]'
-          '';
-          prePnpmInstall = ''
-            substituteInPlace .npmrc --replace-fail "store-dir=.pnpm-store" ""
           '';
           src = marinaraToolchain.src;
         };
