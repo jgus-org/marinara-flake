@@ -1,8 +1,8 @@
 # Auto-managed by `nix run .#update-version`. Manual edits will be overwritten by the next bump.
 {
-  pnpmDepsHash = "sha256-lRbywDnNAl5yOktV3EY+dS4H+yiapwk5p2ygpXNcai4=";
-  pnpmMajor = "12";
-  sourceHash = "sha256-9shIBVDcsaktfS5C8ShrnaGg6HR3jJOmnh7klv+DN6o=";
-  sourceRev = "6e367fca698cc50a97bc42305a46d42a70f66228";
-  version = "2.5.3";
+  pnpmDepsHash = "sha256-8HIclGvNlz3pKP8uWucDLw3iENKM5Qqh2d4Gtw2rfcI=";
+  pnpmMajor = "10";
+  sourceHash = "sha256-NBIFqk7H4Zbk/mMfDzspBCxW8IGTSU5Tw5omG1H81OY=";
+  sourceRev = "cc783dd194bacd97379191b9d490939afbe6759e";
+  version = "2.4.6";
 }
