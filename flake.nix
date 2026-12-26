@@ -156,16 +156,30 @@
             }).fhsenv;
           pname = "marinara-engine";
           pnpmDeps = marinaraDeps;
-          postPatch = ''
-            substituteInPlace packages/server/src/services/sandbox/bubblewrap-runtime.ts \
-              --replace-fail \
-                'const BWRAP_CANDIDATES = [' \
-                'const BWRAP_CANDIDATES = ["${lib.getExe pkgs.bubblewrap}", '
-            substituteInPlace packages/server/src/services/sidecar/sidecar-runtime.service.ts \
-              --replace-fail \
-                '["/usr/lib/libvulkan.so", "/usr/lib64/libvulkan.so", "/usr/lib/x86_64-linux-gnu/libvulkan.so.1"]' \
-                '["${pkgs.vulkan-loader}/lib/libvulkan.so.1", "/usr/lib/libvulkan.so", "/usr/lib64/libvulkan.so", "/usr/lib/x86_64-linux-gnu/libvulkan.so.1"]'
-          '';
+          postPatch =
+            let
+              upstreamMovedFiles = lib.versionAtLeast version "2.5.4";
+              bubblewrapRuntime =
+                if upstreamMovedFiles then
+                  "packages/server/src/platform/bubblewrap-runtime.ts"
+                else
+                  "packages/server/src/services/sandbox/bubblewrap-runtime.ts";
+              sidecarRuntime =
+                if upstreamMovedFiles then
+                  "packages/server/src/platform/local-models/sidecar-runtime.service.ts"
+                else
+                  "packages/server/src/services/sidecar/sidecar-runtime.service.ts";
+            in
+            ''
+              substituteInPlace ${bubblewrapRuntime} \
+                --replace-fail \
+                  'const BWRAP_CANDIDATES = [' \
+                  'const BWRAP_CANDIDATES = ["${lib.getExe pkgs.bubblewrap}", '
+              substituteInPlace ${sidecarRuntime} \
+                --replace-fail \
+                  '["/usr/lib/libvulkan.so", "/usr/lib64/libvulkan.so", "/usr/lib/x86_64-linux-gnu/libvulkan.so.1"]' \
+                  '["${pkgs.vulkan-loader}/lib/libvulkan.so.1", "/usr/lib/libvulkan.so", "/usr/lib64/libvulkan.so", "/usr/lib/x86_64-linux-gnu/libvulkan.so.1"]'
+            '';
           src = marinaraToolchain.src;
         };
       in
